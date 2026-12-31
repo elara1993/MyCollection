@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>读书笔记</title>
+<style>
+/* ===== 设计变量：莫兰迪暖色系 ===== */
+:root {
+  --bg: #F5F0EB;
+  --surface: #FDFBF8;
+  --surface-hover: #FAF6F1;
+  --border: #E8DDD4;
+  --border-light: #F0EAE2;
+  --text: #3A2E2A;
+  --text-secondary: #7A6B62;
+  --text-muted: #B0A098;
+  --accent: #C4836B;       /* 陶土色 */
+  --accent-soft: #F2E4DE;
+  --green: #7B9E87;
+  --green-soft: #E4EEE8;
+  --amber: #C49A5C;
+  --amber-soft: #F2EAD8;
+  --gray: #A09890;
+  --gray-soft: #EAE5E0;
+  --danger: #C0745A;
+  --star: #D4A853;
+  --star-empty: #D8CFC8;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(58,46,42,0.06);
+  --shadow-lg: 0 8px 24px rgba(58,46,42,0.10);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== 布局容器 ===== */
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 20px 40px;
+}
+
+/* ===== 顶部区域 ===== */
+.header {
+  padding: 28px 0 20px;
+}
+
+.header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.header p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* ===== 统计卡片 ===== */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.stat-card .stat-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.stat-card .stat-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* ===== 工具栏 ===== */
+.toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  align-items: center;
+}
+
+.toolbar input[type="search"] {
+  flex: 1 1 220px;
+  min-width: 180px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 0.9rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.toolbar input[type="search"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.toolbar select {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  outline: none;
+  cursor: pointer;
+}
+
+.toolbar select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.btn-add {
+  padding: 10px 18px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  white-space: nowrap;
+}
+
+.btn-add:hover { background: #B0755E; }
+.btn-add:active { transform: scale(0.97); }
+
+/* ===== 认证页面 ===== */
+.auth-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(160deg, #F5F0EB 0%, #F2E4DE 100%);
+}
+
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 380px;
+  padding: 32px 28px;
+  text-align: center;
+  animation: modalIn 0.3s ease;
+}
+
+.auth-brand { font-size: 2.6rem; margin-bottom: 8px; user-select: none; }
+
+.auth-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.auth-sub {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin: 6px 0 22px;
+}
+
+/* 登录/注册 切换标签 */
+.auth-tabs {
+  display: flex;
+  background: var(--surface-hover);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  margin-bottom: 20px;
+}
+
+.auth-tab {
+  flex: 1;
+  padding: 9px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.auth-tab.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.auth-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.auth-form .form-group { text-align: left; }
+.auth-form input { width: 100%; }
+
+.form-error {
+  min-height: 18px;
+  font-size: 0.8rem;
+  color: var(--danger);
+  margin: -4px 0 8px;
+  text-align: left;
+}
+.form-error:empty { margin-bottom: 8px; }
+
+.auth-submit {
+  width: 100%;
+  padding: 11px;
+  margin-top: 4px;
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+}
+
+/* 顶部用户栏 */
+.user-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  margin-bottom: 4px;
+}
+
+.user-hello {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.user-hello b { color: var(--text); font-weight: 700; }
+
+.btn-logout {
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.btn-logout:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ===== 筛选标签 ===== */
+.filter-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.filter-tab {
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  transition: all 0.2s;
+}
+
+.filter-tab:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+}
+
+.filter-tab.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* ===== 书籍卡片网格 ===== */
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+/* ===== 单本书卡片 ===== */
+.book-card {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.book-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+.book-card.expanded {
+  box-shadow: var(--shadow-lg);
+  border-color: var(--accent);
+}
+
+/* 封面区域 */
+.book-cover {
+  height: 180px;
+  overflow: hidden;
+  background: var(--accent-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.book-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cover-placeholder {
+  font-size: 3rem;
+  opacity: 0.4;
+  user-select: none;
+}
+
+/* 状态标签 */
+.status-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+}
+
+.status-badge.想读 { background: rgba(196,154,92,0.9); color: #fff; }
+.status-badge.在读 { background: rgba(123,158,135,0.9); color: #fff; }
+.status-badge.已读 { background: rgba(122,107,98,0.9); color: #fff; }
+
+/* 卡片主体 */
+.book-info {
+  padding: 16px;
+}
+
+.book-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.book-author {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+/* 星级评分 */
+.stars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.star {
+  font-size: 0.9rem;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s;
+  filter: none;
+}
+
+.star:hover { transform: scale(1.2); }
+.star.filled { color: var(--star); }
+.star.empty { color: var(--star-empty); }
+
+.star-note-count {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* ===== 展开的笔记区域 ===== */
+.notes-section {
+  display: none;
+  border-top: 1px solid var(--border-light);
+  padding: 16px;
+  background: var(--surface-hover);
+}
+
+.book-card.expanded .notes-section { display: block; }
+
+.notes-header {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.note-item {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  margin-bottom: 10px;
+  position: relative;
+}
+
+.note-item .note-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.note-item .note-body {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.note-item .note-meta {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.note-actions button {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: color 0.15s, background 0.15s;
+}
+
+.note-actions button:hover {
+  color: var(--danger);
+  background: rgba(192,116,90,0.08);
+}
+
+/* 添加笔记表单 */
+.note-form {
+  margin-top: 12px;
+}
+
+.note-form textarea {
+  width: 100%;
+  min-height: 60px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--surface);
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.note-form textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.note-form input[type="text"] {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--surface);
+  outline: none;
+  margin-bottom: 8px;
+  transition: border-color 0.2s;
+}
+
+.note-form input[type="text"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.note-form .btn-save {
+  margin-top: 8px;
+  padding: 7px 16px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.note-form .btn-save:hover { background: #B0755E; }
+
+.note-form .btn-cancel {
+  margin-top: 8px;
+  margin-left: 8px;
+  padding: 7px 14px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.note-empty {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+}
+
+/* ===== 空状态 ===== */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+
+.empty-state .icon {
+  font-size: 3.5rem;
+  opacity: 0.3;
+  margin-bottom: 16px;
+}
+
+.empty-state h3 {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.empty-state p {
+  font-size: 0.9rem;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+/* ===== 模态弹窗 ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(58,46,42,0.4);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 420px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: modalIn 0.25s ease;
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px 0;
+}
+
+.modal-header h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+  border-radius: 4px;
+}
+
+.modal-close:hover { color: var(--text); }
+
+.modal-body {
+  padding: 16px 20px 20px;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 5px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--surface);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* 星级选择器 */
+.star-selector {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.star-selector .star-btn {
+  font-size: 1.3rem;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s;
+  background: none;
+  border: none;
+  padding: 2px;
+}
+
+.star-btn:hover { transform: scale(1.15); }
+.star-btn.filled { color: var(--star); }
+.star-btn.empty { color: var(--star-empty); }
+
+/* 操作按钮 */
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.btn-cancel {
+  flex: 1;
+  padding: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-cancel:hover { background: var(--surface-hover); }
+
+.btn-confirm {
+  flex: 1;
+  padding: 10px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-confirm:hover { background: #B0755E; }
+
+/* ===== 删除确认 ===== */
+.confirm-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(58,46,42,0.35);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.confirm-overlay.open { display: flex; }
+
+.confirm-box {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 24px;
+  max-width: 340px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  animation: modalIn 0.2s ease;
+}
+
+.confirm-box p {
+  font-size: 0.95rem;
+  color: var(--text);
+  margin-bottom: 16px;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.confirm-actions button {
+  flex: 1;
+  padding: 9px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.btn-confirm-delete {
+  background: var(--danger);
+  color: #fff;
+  border: none;
+  font-weight: 600;
+}
+
+.btn-keep {
+  background: var(--surface-hover);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+/* ===== 编辑书籍按钮 ===== */
+.edit-delete-bar {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.edit-delete-bar button {
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  transition: all 0.15s;
+}
+
+.edit-delete-bar button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.edit-delete-bar .btn-del:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 480px) {
+  .auth-card { padding: 24px 20px; }
+}
+
+@media (max-width: 640px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .stat-card { padding: 12px 8px; }
+  .stat-card .stat-value { font-size: 1.3rem; }
+
+  .book-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .book-cover { height: 160px; }
+
+  .toolbar {
+    flex-direction: column;
+  }
+
+  .toolbar input[type="search"],
+  .toolbar select,
+  .btn-add {
+    width: 100%;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .app { padding: 0 14px 30px; }
+}
+
+@media (max-width: 380px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .header h1 { font-size: 1.4rem; }
+}
+
+/* ===== 减少动画 ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== 键盘焦点 ===== */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 隐藏但可通过键盘访问 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 认证页面（未登录时显示） ===== -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-brand" aria-hidden="true">📚</div>
+    <h1 class="auth-title">读书笔记</h1>
+    <p class="auth-sub">登录或注册，开始记录你的阅读</p>
+
+    <!-- 登录 / 注册 切换标签 -->
+    <div class="auth-tabs" role="tablist" aria-label="登录或注册">
+      <button class="auth-tab active" id="tabLogin" role="tab" aria-selected="true">登录</button>
+      <button class="auth-tab" id="tabRegister" role="tab" aria-selected="false">注册</button>
+    </div>
+
+    <!-- 登录表单 -->
+    <form id="loginForm" class="auth-form">
+      <div class="form-group">
+        <label for="loginUser">用户名</label>
+        <input type="text" id="loginUser" placeholder="输入用户名" autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label for="loginPass">密码</label>
+        <input type="password" id="loginPass" placeholder="输入密码" autocomplete="current-password" />
+      </div>
+      <p class="form-error" id="loginError" role="alert"></p>
+      <button type="submit" class="btn-confirm auth-submit">登 录</button>
+    </form>
+
+    <!-- 注册表单 -->
+    <form id="registerForm" class="auth-form" style="display:none">
+      <div class="form-group">
+        <label for="regUser">用户名</label>
+        <input type="text" id="regUser" placeholder="选择用户名" autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label for="regPass">密码</label>
+        <input type="password" id="regPass" placeholder="设置密码（至少 4 位）" autocomplete="new-password" />
+      </div>
+      <div class="form-group">
+        <label for="regPass2">确认密码</label>
+        <input type="password" id="regPass2" placeholder="再次输入密码" autocomplete="new-password" />
+      </div>
+      <p class="form-error" id="registerError" role="alert"></p>
+      <button type="submit" class="btn-confirm auth-submit">注 册</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== 主应用（登录后显示） ===== -->
+<div class="app" id="appScreen" style="display:none">
+  <!-- 顶部用户栏 -->
+  <div class="user-bar">
+    <span class="user-hello">👋 你好，<b id="userDisplayName"></b></span>
+    <button class="btn-logout" id="btnLogout" aria-label="退出登录">退出登录</button>
+  </div>
+
+  <!-- 页面标题 -->
+  <header class="header">
+    <h1>📚 读书笔记</h1>
+    <p>记录、整理和回顾你读过的每一本书</p>
+  </header>
+
+  <!-- 统计区域 -->
+  <section class="stats" aria-label="数据统计">
+    <div class="stat-card">
+      <div class="stat-value" id="statTotal">0</div>
+      <div class="stat-label">总书籍数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="statRead">0</div>
+      <div class="stat-label">已读</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="statReading">0</div>
+      <div class="stat-label">在读</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="statAvg">–</div>
+      <div class="stat-label">平均评分</div>
+    </div>
+  </section>
+
+  <!-- 工具栏：搜索、排序、添加 -->
+  <div class="toolbar" role="search">
+    <input
+      type="search"
+      id="searchInput"
+      placeholder="搜索书名或作者…"
+      aria-label="按书名或作者搜索"
+    />
+    <select id="sortSelect" aria-label="排序方式">
+      <option value="default">默认顺序</option>
+      <option value="rating-desc">评分从高到低</option>
+      <option value="rating-asc">评分从低到高</option>
+    </select>
+    <button class="btn-add" id="btnAddBook" aria-label="添加书籍">
+      ＋ 添加书籍
+    </button>
+  </div>
+
+  <!-- 状态筛选标签 -->
+  <div class="filter-tabs" role="tablist" aria-label="按阅读状态筛选">
+    <button class="filter-tab active" data-filter="all" role="tab" aria-selected="true">全部</button>
+    <button class="filter-tab" data-filter="想读" role="tab" aria-selected="false">想读</button>
+    <button class="filter-tab" data-filter="在读" role="tab" aria-selected="false">在读</button>
+    <button class="filter-tab" data-filter="已读" role="tab" aria-selected="false">已读</button>
+  </div>
+
+  <!-- 书籍网格 -->
+  <main class="book-grid" id="bookGrid" aria-label="书籍列表"></main>
+
+  <!-- 空状态 -->
+  <div class="empty-state" id="emptyState" style="display:none">
+    <div class="icon" aria-hidden="true">📖</div>
+    <h3>还没有书籍</h3>
+    <p>点击上方「添加书籍」，开始记录你的第一本书吧。支持封面图、评分和多条笔记。</p>
+  </div>
+</div>
+
+<!-- ===== 添加/编辑书籍模态弹窗 ===== -->
+<div class="modal-overlay" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="bookModalTitle">添加书籍</h2>
+      <button class="modal-close" id="modalClose" aria-label="关闭弹窗">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="bookForm" novalidate>
+        <div class="form-group">
+          <label for="inputTitle">书名 *</label>
+          <input type="text" id="inputTitle" placeholder="例如：百年孤独" required />
+        </div>
+        <div class="form-group">
+          <label for="inputAuthor">作者 *</label>
+          <input type="text" id="inputAuthor" placeholder="例如：加西亚·马尔克斯" required />
+        </div>
+        <div class="form-group">
+          <label for="inputCover">封面图 URL（可选）</label>
+          <input type="url" id="inputCover" placeholder="https://example.com/cover.jpg" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inputStatus">阅读状态</label>
+            <select id="inputStatus">
+              <option value="想读">想读</option>
+              <option value="在读">在读</option>
+              <option value="已读">已读</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>评分</label>
+            <div class="star-selector" id="starSelector" role="radiogroup" aria-label="评分"></div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="btnCancel">取消</button>
+          <button type="submit" class="btn-confirm" id="btnConfirm">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 删除确认弹窗 ===== -->
+<div class="confirm-overlay" id="confirmOverlay" role="alertdialog" aria-modal="true" aria-labelledby="confirmMsg">
+  <div class="confirm-box">
+    <p id="confirmMsg">确定要删除这本书吗？此操作无法撤销。</p>
+    <div class="confirm-actions">
+      <button class="btn-keep" id="btnKeep">保留</button>
+      <button class="btn-confirm-delete" id="btnConfirmDelete">删除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+ * 读书笔记应用 — 核心逻辑
+ * 数据模型：
+ *   books: [{ id, title, author, cover, status, rating, notes: [{id, title, body, createdAt}] }]
+ * 持久化：localStorage key = "reading-notes-data"
+ * ================================================================ */
+
+const STORAGE_KEY = 'reading-notes-data';
+const AUTH_KEY = 'reading-notes-users';      // 注册的用户列表 { username: hash }
+const SESSION_KEY = 'reading-notes-session'; // 当前登录用户名
+
+// ---------- 认证工具 ----------
+
+/** 简单字符串哈希（演示用，非加密级安全）。避免明文存储密码。 */
+function hashPassword(str) {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    hash = (hash << 5) - hash + c;
+    hash |= 0; // 转为 32 位整数
+  }
+  return 'h' + Math.abs(hash).toString(36);
+}
+
+/** 当前登录用户名（null 表示未登录） */
+function currentUser() {
+  return localStorage.getItem(SESSION_KEY) || null;
+}
+
+/** 读取所有已注册用户 */
+function loadUsers() {
+  try {
+    const raw = localStorage.getItem(AUTH_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return (parsed && typeof parsed === 'object') ? parsed : {};
+  } catch { return {}; }
+}
+
+/** 获取当前用户专属的书籍存储 key */
+function storageKeyFor(username) {
+  return STORAGE_KEY + ':' + username;
+}
+
+/** 从当前用户的 localStorage 加载书籍 */
+function loadUserData() {
+  const user = currentUser();
+  if (!user) return [];
+  try {
+    const raw = localStorage.getItem(storageKeyFor(user));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch { return []; }
+}
+
+/** 将书籍保存到当前用户的 localStorage */
+function saveUserData(list) {
+  const user = currentUser();
+  if (!user) return;
+  localStorage.setItem(storageKeyFor(user), JSON.stringify(list));
+}
+
+/** 登录成功 → 写入会话并进入首页 */
+function loginSuccess(username) {
+  localStorage.setItem(SESSION_KEY, username);
+  showApp(username);
+}
+
+/** 退出登录 → 清除会话，回到认证页 */
+function logout() {
+  localStorage.removeItem(SESSION_KEY);
+  hideApp();
+  showAuth();
+  // 清空表单
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').textContent = '';
+}
+
+// ---------- 工具函数 ----------
+
+/** 生成唯一 ID */
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+/** 安全解析 HTML 实体和特殊字符，防止 XSS */
+function escapeHTML(str) {
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+/** 格式化时间为友好字符串 */
+function formatTime(ts) {
+  const d = new Date(ts);
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+// ---------- 数据层 ----------
+
+/** 从当前用户的 localStorage 加载数据 */
+function loadData() {
+  return loadUserData();
+}
+
+/** 保存数据到当前用户的 localStorage */
+function saveData(books) {
+  saveUserData(books);
+}
+
+// 当前数据
+let books = loadData();
+let currentFilter = 'all';   // 筛选状态
+let currentSort = 'default'; // 排序方式
+let searchQuery = '';        // 搜索关键词
+let editingId = null;        // 正在编辑的书籍 ID，null 表示新增
+let deleteId = null;         // 待删除的书籍 ID
+let modalRating = 0;         // 弹窗中的评分
+
+// ---------- DOM 引用 ----------
+const $grid = document.getElementById('bookGrid');
+const $empty = document.getElementById('emptyState');
+const $search = document.getElementById('searchInput');
+const $sort = document.getElementById('sortSelect');
+const $modal = document.getElementById('bookModal');
+const $form = document.getElementById('bookForm');
+const $confirm = document.getElementById('confirmOverlay');
+const $starSelector = document.getElementById('starSelector');
+
+// ---------- 渲染 ----------
+
+/** 封面图加载失败时显示占位符 */
+function handleCoverError(img) {
+  img.outerHTML = '<div class="cover-placeholder" aria-hidden="true">📖</div>';
+}
+
+/** 生成星级 HTML */
+function renderStars(rating, editable = false) {
+  let html = '';
+  for (let i = 1; i <= 5; i++) {
+    if (editable) {
+      html += `<button type="button" class="star-btn ${i <= rating ? 'filled' : 'empty'}"
+        data-star="${i}" role="radio" aria-checked="${i <= rating}"
+        aria-label="${i}星" title="${i}星">★</button>`;
+    } else {
+      html += `<span class="star ${i <= rating ? 'filled' : 'empty'}" aria-hidden="true">★</span>`;
+    }
+  }
+  return html;
+}
+
+/** 生成单本书卡片 HTML */
+function renderBookCard(book) {
+  const coverHTML = book.cover
+    ? `<img src="${escapeHTML(book.cover)}" alt="${escapeHTML(book.title)} 封面" onerror="handleCoverError(this)" loading="lazy" />`
+    : `<div class="cover-placeholder" aria-hidden="true">📖</div>`;
+
+  const starsHTML = book.rating
+    ? renderStars(book.rating, false)
+    : `<span style="font-size:0.78rem;color:var(--text-muted)">未评分</span>`;
+
+  const notesHTML = book.notes.length
+    ? book.notes.map(n => `
+        <div class="note-item" data-note-id="${n.id}">
+          ${n.title ? `<div class="note-title">${escapeHTML(n.title)}</div>` : ''}
+          <div class="note-body">${escapeHTML(n.body)}</div>
+          <div class="note-meta">
+            <span>📅 ${formatTime(n.createdAt)}</span>
+            <span class="note-actions">
+              <button data-action="edit-note" data-book-id="${book.id}" data-note-id="${n.id}" aria-label="编辑笔记">编辑</button>
+              <button data-action="delete-note" data-book-id="${book.id}" data-note-id="${n.id}" aria-label="删除笔记">删除</button>
+            </span>
+          </div>
+        </div>
+      `).join('')
+    : `<div class="note-empty">暂无笔记，点击展开后添加你的第一条笔记吧 ✍️</div>`;
+
+  const noteCount = book.notes.length ? ` ${book.notes.length} 条笔记` : '';
+
+  return `
+    <article class="book-card" data-book-id="${book.id}" tabindex="0" aria-label="${escapeHTML(book.title)} 卡片" role="button">
+      <div class="book-cover">
+        ${coverHTML}
+        <span class="status-badge ${book.status}">${book.status}</span>
+      </div>
+      <div class="book-info">
+        <div class="book-title">${escapeHTML(book.title)}</div>
+        <div class="book-author">${escapeHTML(book.author)}</div>
+        <div class="stars">
+          ${starsHTML}
+          <span class="star-note-count">${noteCount}</span>
+        </div>
+        <div class="edit-delete-bar">
+          <button data-action="edit-book" data-book-id="${book.id}" aria-label="编辑书籍">✏️ 编辑</button>
+          <button data-action="delete-book" data-book-id="${book.id}" class="btn-del" aria-label="删除书籍">🗑 删除</button>
+        </div>
+      </div>
+      <div class="notes-section" aria-label="笔记区域">
+        <div class="notes-header">
+          <span>📝 笔记</span>
+          <button data-action="add-note" data-book-id="${book.id}" style="font-size:0.8rem;background:none;border:1px solid var(--border);border-radius:6px;padding:3px 10px;cursor:pointer;color:var(--accent);font-weight:600;">＋ 添加</button>
+        </div>
+        <div class="notes-list">${notesHTML}</div>
+        <!-- 笔记表单默认隐藏，由 JS 控制 -->
+        <div class="note-form" style="display:none" id="noteForm_${book.id}">
+          <input type="text" placeholder="笔记标题（可选）" id="noteTitle_${book.id}" maxlength="80" />
+          <textarea placeholder="写下你的想法、摘录或感悟…" id="noteBody_${book.id}"></textarea>
+          <button type="button" class="btn-save" data-action="save-note" data-book-id="${book.id}">保存笔记</button>
+          <button type="button" class="btn-cancel" data-action="cancel-note" data-book-id="${book.id}">取消</button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+/** 获取经过筛选和排序后的书籍列表 */
+function getFilteredBooks() {
+  let list = books;
+
+  // 搜索过滤
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    list = list.filter(b =>
+      b.title.toLowerCase().includes(q) ||
+      b.author.toLowerCase().includes(q)
+    );
+  }
+
+  // 状态过滤
+  if (currentFilter !== 'all') {
+    list = list.filter(b => b.status === currentFilter);
+  }
+
+  // 排序
+  if (currentSort === 'rating-desc') {
+    list = [...list].sort((a, b) => (b.rating || 0) - (a.rating || 0));
+  } else if (currentSort === 'rating-asc') {
+    list = [...list].sort((a, b) => (a.rating || 0) - (b.rating || 0));
+  }
+
+  return list;
+}
+
+/** 更新统计数字 */
+function updateStats() {
+  const total = books.length;
+  const read = books.filter(b => b.status === '已读').length;
+  const reading = books.filter(b => b.status === '在读').length;
+  const rated = books.filter(b => b.rating > 0);
+  const avg = rated.length ? (rated.reduce((s, b) => s + b.rating, 0) / rated.length).toFixed(1) : '–';
+
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statRead').textContent = read;
+  document.getElementById('statReading').textContent = reading;
+  document.getElementById('statAvg').textContent = avg;
+}
+
+/** 渲染整个网格 */
+function render() {
+  updateStats();
+
+  const filtered = getFilteredBooks();
+
+  if (filtered.length === 0) {
+    $grid.innerHTML = '';
+    // 区分「无数据」和「搜索/筛选无结果」
+    if (books.length === 0) {
+      $empty.style.display = 'block';
+      $empty.querySelector('h3').textContent = '还没有书籍';
+      $empty.querySelector('p').textContent = '点击上方「添加书籍」，开始记录你的第一本书吧。支持封面图、评分和多条笔记。';
+    } else {
+      $empty.style.display = 'block';
+      $empty.querySelector('h3').textContent = '没有匹配结果';
+      $empty.querySelector('p').textContent = '尝试调整搜索关键词或筛选条件。';
+      $empty.querySelector('.icon').textContent = '🔍';
+    }
+    return;
+  }
+
+  $empty.style.display = 'none';
+  $empty.querySelector('.icon').textContent = '📖';
+  $grid.innerHTML = filtered.map(renderBookCard).join('');
+}
+
+// ---------- 星级选择器（弹窗内） ----------
+
+function renderStarSelector() {
+  $starSelector.innerHTML = renderStars(modalRating, true);
+}
+
+// 弹窗中点击星星
+$starSelector.addEventListener('click', e => {
+  const btn = e.target.closest('.star-btn');
+  if (!btn) return;
+  modalRating = parseInt(btn.dataset.star, 10);
+  renderStarSelector();
+});
+
+// ---------- 模态弹窗控制 ----------
+
+function openBookModal(book = null) {
+  editingId = book ? book.id : null;
+  modalRating = book ? book.rating : 0;
+
+  document.getElementById('bookModalTitle').textContent = book ? '编辑书籍' : '添加书籍';
+  document.getElementById('inputTitle').value = book ? book.title : '';
+  document.getElementById('inputAuthor').value = book ? book.author : '';
+  document.getElementById('inputCover').value = book ? (book.cover || '') : '';
+  document.getElementById('inputStatus').value = book ? book.status : '想读';
+  renderStarSelector();
+
+  $modal.classList.add('open');
+  document.getElementById('inputTitle').focus();
+}
+
+function closeBookModal() {
+  $modal.classList.remove('open');
+  editingId = null;
+  modalRating = 0;
+}
+
+// ---------- 删除确认 ----------
+
+function openDeleteConfirm(bookId) {
+  deleteId = bookId;
+  const book = books.find(b => b.id === bookId);
+  document.getElementById('confirmMsg').textContent =
+    `确定要删除「${book ? book.title : ''}」吗？此操作无法撤销。`;
+  $confirm.classList.add('open');
+}
+
+function closeDeleteConfirm() {
+  $confirm.classList.remove('open');
+  deleteId = null;
+}
+
+// ---------- 事件绑定 ----------
+
+/** 提交添加/编辑表单 */
+$form.addEventListener('submit', e => {
+  e.preventDefault();
+
+  const title = document.getElementById('inputTitle').value.trim();
+  const author = document.getElementById('inputAuthor').value.trim();
+  const cover = document.getElementById('inputCover').value.trim();
+  const status = document.getElementById('inputStatus').value;
+
+  if (!title || !author) {
+    alert('请填写书名和作者');
+    return;
+  }
+
+  if (editingId) {
+    // 编辑
+    const book = books.find(b => b.id === editingId);
+    if (book) {
+      book.title = title;
+      book.author = author;
+      book.cover = cover;
+      book.status = status;
+      book.rating = modalRating;
+    }
+  } else {
+    // 新增
+    books.push({
+      id: uid(),
+      title,
+      author,
+      cover,
+      status,
+      rating: modalRating,
+      notes: [],
+      createdAt: Date.now(),
+    });
+  }
+
+  saveData(books);
+  closeBookModal();
+  render();
+});
+
+/** 添加书籍按钮 */
+document.getElementById('btnAddBook').addEventListener('click', () => openBookModal());
+
+/** 关闭弹窗 */
+document.getElementById('modalClose').addEventListener('click', closeBookModal);
+document.getElementById('btnCancel').addEventListener('click', closeBookModal);
+
+// 点击遮罩关闭
+$modal.addEventListener('click', e => {
+  if (e.target === $modal) closeBookModal();
+});
+
+// ESC 关闭
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if ($modal.classList.contains('open')) closeBookModal();
+    if ($confirm.classList.contains('open')) closeDeleteConfirm();
+  }
+});
+
+/** 删除确认 */
+document.getElementById('btnConfirmDelete').addEventListener('click', () => {
+  if (deleteId) {
+    books = books.filter(b => b.id !== deleteId);
+    saveData(books);
+    closeDeleteConfirm();
+    render();
+  }
+});
+
+document.getElementById('btnKeep').addEventListener('click', closeDeleteConfirm);
+$confirm.addEventListener('click', e => {
+  if (e.target === $confirm) closeDeleteConfirm();
+});
+
+/** 搜索 */
+$search.addEventListener('input', e => {
+  searchQuery = e.target.value.trim();
+  render();
+});
+
+/** 排序 */
+$sort.addEventListener('change', e => {
+  currentSort = e.target.value;
+  render();
+});
+
+/** 筛选标签 */
+document.querySelectorAll('.filter-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.filter-tab').forEach(t => {
+      t.classList.remove('active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    tab.classList.add('active');
+    tab.setAttribute('aria-selected', 'true');
+    currentFilter = tab.dataset.filter;
+    render();
+  });
+});
+
+/** 书籍卡片上的点击事件（事件委托） */
+$grid.addEventListener('click', e => {
+  const target = e.target;
+
+  // 编辑书籍
+  if (target.dataset.action === 'edit-book') {
+    const book = books.find(b => b.id === target.dataset.bookId);
+    if (book) openBookModal(book);
+    return;
+  }
+
+  // 删除书籍
+  if (target.dataset.action === 'delete-book') {
+    openDeleteConfirm(target.dataset.bookId);
+    return;
+  }
+
+  // 添加笔记
+  if (target.dataset.action === 'add-note') {
+    const bookId = target.dataset.bookId;
+    const form = document.getElementById(`noteForm_${bookId}`);
+    if (form) {
+      form.style.display = 'block';
+      // 清空表单
+      document.getElementById(`noteTitle_${bookId}`).value = '';
+      document.getElementById(`noteBody_${bookId}`).value = '';
+      document.getElementById(`noteTitle_${bookId}`).focus();
+    }
+    return;
+  }
+
+  // 取消笔记
+  if (target.dataset.action === 'cancel-note') {
+    const form = document.getElementById(`noteForm_${target.dataset.bookId}`);
+    if (form) {
+      form.style.display = 'none';
+      if (form.dataset.editingNote) delete form.dataset.editingNote;
+    }
+    return;
+  }
+
+  // 保存笔记（新建或编辑）
+  if (target.dataset.action === 'save-note') {
+    const bookId = target.dataset.bookId;
+    const book = books.find(b => b.id === bookId);
+    if (!book) return;
+
+    const formEl = document.getElementById(`noteForm_${bookId}`);
+    const editingNoteId = formEl ? formEl.dataset.editingNote : '';
+    const titleEl = document.getElementById(`noteTitle_${bookId}`);
+    const bodyEl = document.getElementById(`noteBody_${bookId}`);
+    const body = bodyEl.value.trim();
+
+    if (!body) {
+      alert('笔记内容不能为空');
+      bodyEl.focus();
+      return;
+    }
+
+    if (editingNoteId) {
+      // 编辑已有笔记
+      const note = book.notes.find(n => n.id === editingNoteId);
+      if (note) {
+        note.title = titleEl.value.trim();
+        note.body = body;
+      }
+      if (formEl) delete formEl.dataset.editingNote;
+    } else {
+      // 新增笔记
+      book.notes.push({
+        id: uid(),
+        title: titleEl.value.trim(),
+        body,
+        createdAt: Date.now(),
+      });
+    }
+
+    saveData(books);
+    render();
+    return;
+  }
+
+  // 编辑笔记
+  if (target.dataset.action === 'edit-note') {
+    const bookId = target.dataset.bookId;
+    const noteId = target.dataset.noteId;
+    const book = books.find(b => b.id === bookId);
+    if (!book) return;
+
+    const note = book.notes.find(n => n.id === noteId);
+    if (!note) return;
+
+    // 打开表单，填入旧内容
+    const form = document.getElementById(`noteForm_${bookId}`);
+    if (form) {
+      form.style.display = 'block';
+      document.getElementById(`noteTitle_${bookId}`).value = note.title;
+      document.getElementById(`noteBody_${bookId}`).value = note.body;
+      // 标记正在编辑的 note id，保存时更新而非新建
+      form.dataset.editingNote = noteId;
+      document.getElementById(`noteTitle_${bookId}`).focus();
+    }
+    return;
+  }
+
+  // 删除笔记
+  if (target.dataset.action === 'delete-note') {
+    const bookId = target.dataset.bookId;
+    const noteId = target.dataset.noteId;
+    const book = books.find(b => b.id === bookId);
+    if (book) {
+      book.notes = book.notes.filter(n => n.id !== noteId);
+      saveData(books);
+      render();
+    }
+    return;
+  }
+
+  // 卡片点击 → 展开/收起笔记区域
+  const card = target.closest('.book-card');
+  if (card && !target.closest('button') && !target.closest('input') && !target.closest('textarea')) {
+    card.classList.toggle('expanded');
+  }
+});
+
+/** 卡片键盘操作（Enter 展开） */
+$grid.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const card = e.target.closest('.book-card');
+    if (card) {
+      card.classList.toggle('expanded');
+      e.preventDefault();
+    }
+  }
+});
+
+// ---------- 初始化 ----------
+initAuth();
+render();
+
+/** 认证相关初始化：绑定登录/注册/退出/切换事件，并根据会话状态显示对应界面 */
+function initAuth() {
+  // 显示/隐藏 认证页 与 主应用
+  window.showAuth = function() {
+    document.getElementById('authScreen').style.display = 'flex';
+    document.getElementById('appScreen').style.display = 'none';
+  };
+  window.hideApp = function() {
+    document.getElementById('appScreen').style.display = 'none';
+  };
+  window.showApp = function(username) {
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('appScreen').style.display = 'block';
+    document.getElementById('userDisplayName').textContent = username;
+    // 切换用户后重新加载该用户数据
+    books = loadData();
+    render();
+  };
+
+  // 退出登录按钮
+  document.getElementById('btnLogout').addEventListener('click', logout);
+
+  // 登录 / 注册 标签切换
+  const tabLogin = document.getElementById('tabLogin');
+  const tabRegister = document.getElementById('tabRegister');
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+
+  function switchTab(isLogin) {
+    tabLogin.classList.toggle('active', isLogin);
+    tabRegister.classList.toggle('active', !isLogin);
+    tabLogin.setAttribute('aria-selected', isLogin ? 'true' : 'false');
+    tabRegister.setAttribute('aria-selected', isLogin ? 'false' : 'true');
+    loginForm.style.display = isLogin ? 'block' : 'none';
+    registerForm.style.display = isLogin ? 'none' : 'block';
+    // 切换时清空错误提示
+    document.getElementById('loginError').textContent = '';
+    document.getElementById('registerError').textContent = '';
+  }
+
+  tabLogin.addEventListener('click', () => switchTab(true));
+  tabRegister.addEventListener('click', () => switchTab(false));
+
+  // 登录提交
+  loginForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const username = document.getElementById('loginUser').value.trim();
+    const password = document.getElementById('loginPass').value;
+    const errEl = document.getElementById('loginError');
+
+    if (!username || !password) {
+      errEl.textContent = '请填写用户名和密码';
+      return;
+    }
+
+    const users = loadUsers();
+    if (!users[username]) {
+      errEl.textContent = '用户不存在，请先注册';
+      return;
+    }
+    if (users[username] !== hashPassword(password)) {
+      errEl.textContent = '密码错误';
+      return;
+    }
+    loginSuccess(username);
+  });
+
+  // 注册提交
+  registerForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const username = document.getElementById('regUser').value.trim();
+    const pass = document.getElementById('regPass').value;
+    const pass2 = document.getElementById('regPass2').value;
+    const errEl = document.getElementById('registerError');
+
+    if (!username) {
+      errEl.textContent = '请填写用户名';
+      return;
+    }
+    if (pass.length < 4) {
+      errEl.textContent = '密码至少 4 位';
+      return;
+    }
+    if (pass !== pass2) {
+      errEl.textContent = '两次输入的密码不一致';
+      return;
+    }
+
+    const users = loadUsers();
+    if (users[username]) {
+      errEl.textContent = '该用户名已被占用';
+      return;
+    }
+
+    // 注册并直接登录
+    users[username] = hashPassword(pass);
+    localStorage.setItem(AUTH_KEY, JSON.stringify(users));
+    loginSuccess(username);
+  });
+
+  // 初始状态：有会话则进入首页，否则显示认证页
+  const session = currentUser();
+  if (session) {
+    showApp(session);
+  } else {
+    showAuth();
+  }
+}
+</script>
+</body>
+</html>
